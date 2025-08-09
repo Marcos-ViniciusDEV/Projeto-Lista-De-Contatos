@@ -3,7 +3,7 @@ import { readFile, writeFile } from "fs/promises";
 
 const router = express.Router();
 
-const DataFile = "./data/list.txt";
+const DataFile = "./data/list.json";
 
 router.post("/Contatos", async (req, res) => {
   const { name } = req.body;
@@ -13,17 +13,30 @@ router.post("/Contatos", async (req, res) => {
   } else if (name < 2) {
     return res.json({ Error: "nome precisa ter 2 caracteres" });
   }
-
-  let list: string[] = [];
-
+  let list: contato[] = [];
   try {
     const read = await readFile(DataFile, { encoding: "utf-8" });
-    list = read.split("\n");
+    list = JSON.parse(read);
   } catch (err) {}
 
-  list.push(name);
+  let idN: number = 1;
 
-  await writeFile(DataFile, list.join("\n"));
+  type contato = {
+    id: number;
+    Name: string;
+  };
+
+  if (list.length > 0) {
+    const maxId = Math.max(...list.map((cont) => cont.id));
+    idN = maxId + 1;
+  }
+
+  list.push({
+    Name: name,
+    id: idN,
+  });
+
+  await writeFile(DataFile, JSON.stringify(list, null, 2));
 
   res.status(201).json({ Contados: name });
 
