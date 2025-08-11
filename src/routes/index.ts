@@ -1,9 +1,6 @@
-import express from "express";
-import { readFile, writeFile } from "fs/promises";
-
+import express, { response } from "express";
+import { createContact, deleteContact, getContacts } from "../services/contact";
 const router = express.Router();
-
-const DataFile = "./data/list.json";
 
 router.post("/Contatos", async (req, res) => {
   const { name } = req.body;
@@ -13,35 +10,32 @@ router.post("/Contatos", async (req, res) => {
   } else if (name < 2) {
     return res.json({ Error: "nome precisa ter 2 caracteres" });
   }
-  let list: contato[] = [];
-  try {
-    const read = await readFile(DataFile, { encoding: "utf-8" });
-    list = JSON.parse(read);
-  } catch (err) {}
+  let list = await getContacts();
 
   let idN: number = 1;
-
-  type contato = {
-    id: number;
-    Name: string;
-  };
-
   if (list.length > 0) {
     const maxId = Math.max(...list.map((cont) => cont.id));
     idN = maxId + 1;
   }
+  await createContact(name, idN);
 
-  list.push({
-    Name: name,
-    id: idN,
-  });
+  res.status(201).json({ Contatos: name, identificacao: idN });
+});
 
-  await writeFile(DataFile, JSON.stringify(list, null, 2));
+router.get("/Contatos", async (req, res) => {
+  let list = await getContacts();
 
-  res.status(201).json({ Contados: name });
+  res.status(201).json({ contatos: list });
+});
 
-  let listaCompleta = await readFile(DataFile, { encoding: "utf-8" });
-  console.log(listaCompleta.split("\n"), listaCompleta.split("\n").length);
+router.delete("/Contatos/:id", async (req, res) => {
+  const { id } = req.params;
+
+  const idNumerico = parseInt(id);
+
+  await deleteContact(idNumerico, res);
+
+  res.status(200).json({ message: "Contato deletado com sucesso." });
 });
 
 export default router;

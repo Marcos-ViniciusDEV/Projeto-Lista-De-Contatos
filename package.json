@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "main": "Server.ts",
   "scripts": {
-    "dev": "node --import=tsx --watch ./src/Server.ts",
-    "file": "node --import=tsx --watch ./src/file.ts"
+    "dev": "node --import=tsx --watch ./src/Server.ts"
   },
   "author": "Marcos Vinicius",
   "license": "ISC",

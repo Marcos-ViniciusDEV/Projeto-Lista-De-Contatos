@@ -1,6 +1,3 @@
-Caramelho
-casa
-balde
-esqueite
-mesa
-PC
+Criar Usuarios POST
+Listar Usuarios GET
+Deletar Usarios Delete
